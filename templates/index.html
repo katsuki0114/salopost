@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>HP自動化ラボ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d93025;--red-p:#fdf0ee;--bg:#f5f4f2;--white:#fff;--black:#111;--gray:#888;--gl:#e5e2dc;--green:#2a6b4a;--gp:#e6f4ed;--gold:#b8952a;--gold-p:#f5edda;--blue:#2a4a8b;--bp:#eaeffa;--navH:64px;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:#1a1a1a;min-height:100vh;}
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg,#0d0d0d,#200808,#0d0d0d);padding:20px;}
+.login-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:36px 28px;width:100%;max-width:400px;}
+.lb-brand{font-size:10px;color:var(--red);letter-spacing:3px;font-weight:700;margin-bottom:8px;}
+.lb-title{font-size:24px;color:white;font-weight:900;line-height:1.3;margin-bottom:4px;}
+.lb-title span{color:var(--red);}
+.lb-sub{font-size:12px;color:#555;margin-bottom:24px;}
+.l-err{background:rgba(217,48,37,.15);border:1px solid rgba(217,48,37,.3);color:#e88;border-radius:7px;padding:9px 13px;font-size:12px;margin-bottom:14px;display:none;}
+.l-err.show{display:block;}
+.l-g{margin-bottom:14px;}
+.l-lbl{font-size:11px;color:#555;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;display:block;}
+.l-inp{width:100%;padding:13px 15px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:white;font-size:15px;font-family:'Noto Sans JP',sans-serif;}
+.l-inp:focus{outline:none;border-color:var(--red);}
+.l-inp::placeholder{color:#444;}
+.l-btn{width:100%;padding:14px;background:var(--red);color:white;border:none;border-radius:8px;font-weight:900;font-size:16px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;margin-top:6px;}
+.l-hint{font-size:11px;color:#444;text-align:center;margin-top:16px;line-height:1.9;}
+/* APP */
+#app{display:none;min-height:100vh;padding-bottom:var(--navH);}
+/* HEADER */
+.header{background:var(--black);padding:0 16px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.h-brand{font-size:14px;font-weight:900;color:white;}
+.h-brand span{color:var(--red);}
+.h-store{font-size:10px;color:#555;margin-top:1px;}
+.h-right{display:flex;gap:8px;align-items:center;}
+.bot-ind{font-size:11px;color:var(--red);display:none;}
+/* PAGES */
+.page{display:none;padding:16px;}
+.page.active{display:block;}
+.page-title{font-size:18px;font-weight:900;margin-bottom:14px;}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:'Noto Sans JP',sans-serif;}
+.btn-red{background:var(--red);color:white;}
+.btn-ghost{background:transparent;color:var(--gray);border:1.5px solid var(--gl);}
+.btn-green{background:var(--green);color:white;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn:disabled{opacity:.5;}
+.exec-btn{width:100%;padding:16px;background:var(--red);color:white;border:none;border-radius:12px;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;margin-bottom:14px;box-shadow:0 4px 16px rgba(217,48,37,.25);}
+/* CARDS */
+.card{background:var(--white);border-radius:10px;border:1px solid var(--gl);margin-bottom:14px;overflow:hidden;}
+.card-h{padding:13px 16px;border-bottom:1px solid var(--gl);display:flex;align-items:center;justify-content:space-between;}
+.card-t{font-size:13px;font-weight:700;}
+.card-b{padding:16px;}
+/* STATS */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat{background:var(--white);border-radius:10px;border:1px solid var(--gl);padding:14px 16px;}
+.stat-l{font-size:10px;color:var(--gray);margin-bottom:4px;}
+.stat-v{font-size:30px;font-weight:900;line-height:1;}
+.stat-n{font-size:11px;margin-top:3px;}
+.ng{color:var(--green);}.no{color:var(--gold);}.nr{color:var(--gray);}
+/* BADGE */
+.badge{display:inline-flex;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;}
+.b-blue{background:var(--bp);color:var(--blue);}
+.b-gold{background:var(--gold-p);color:var(--gold);}
+.b-green{background:var(--gp);color:var(--green);}
+.b-red{background:var(--red-p);color:var(--red);}
+.b-gray{background:var(--gl);color:var(--gray);}
+/* FORM */
+.fg{margin-bottom:13px;}
+.fl{display:block;font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;margin-bottom:5px;}
+.req{color:var(--red);}
+.fi,.fsl,.fta{width:100%;padding:12px 13px;border:1.5px solid var(--gl);border-radius:8px;font-size:15px;background:var(--white);color:#1a1a1a;font-family:'Noto Sans JP',sans-serif;}
+.fta{resize:none;height:80px;}
+.cc{text-align:right;font-size:11px;color:var(--gray);margin-top:3px;}
+.fh{font-size:11px;color:var(--gray);margin-top:4px;}
+/* STYLIST SEL */
+.ssel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.sopt{border:2px solid var(--gl);border-radius:9px;padding:10px 6px;text-align:center;cursor:pointer;}
+.sopt.selected{border-color:var(--red);background:var(--red-p);}
+.sav{width:34px;height:34px;border-radius:50%;background:var(--red-p);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--red);margin:0 auto 5px;}
+.sopt.selected .sav{background:var(--red);color:white;}
+.snm{font-size:11px;font-weight:700;}
+.ssb{font-size:9px;color:var(--gray);margin-top:2px;}
+/* UPLOAD */
+.ug{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.ub{aspect-ratio:3/4;border:2px dashed var(--gm);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden;cursor:pointer;}
+.ub.filled{border-style:solid;border-color:var(--red);}
+.ub input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.ub-tag{position:absolute;top:5px;left:5px;background:var(--black);color:white;font-size:9px;padding:2px 5px;border-radius:3px;font-weight:700;}
+.ub-lbl{font-size:11px;color:var(--gray);margin-top:5px;}
+/* BLOG CARD */
+.blog-card{border:2px solid var(--gl);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;}
+.blog-card.selected{border-color:var(--red);background:var(--red-p);}
+.bc-t{font-size:13px;font-weight:700;margin-bottom:3px;}
+.bc-p{font-size:11px;color:var(--gray);line-height:1.5;}
+.bc-m{display:flex;gap:5px;margin-top:7px;}
+/* QUEUE/LOG */
+.qi{display:flex;gap:10px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--gl);}
+.qi:last-child{border-bottom:none;}
+.qi-th{width:40px;height:40px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.qi-info{flex:1;min-width:0;}
+.qi-nm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qi-mt{font-size:11px;color:var(--gray);margin-top:2px;display:flex;gap:5px;}
+.li{display:flex;gap:9px;padding:10px 16px;border-bottom:1px solid var(--gl);font-size:12px;}
+.li:last-child{border-bottom:none;}
+.ld{width:7px;height:7px;border-radius:50%;margin-top:3px;flex-shrink:0;}
+.ld.ok{background:var(--green);}.ld.err{background:var(--red);}.ld.pend{background:var(--gold);}
+.lt{flex:1;line-height:1.6;}
+.ltime{color:var(--gray);font-size:11px;white-space:nowrap;}
+/* M-CARD */
+.m-card{background:var(--white);border:1px solid var(--gl);border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+.m-top{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.m-av{width:36px;height:36px;border-radius:50%;background:var(--red-p);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:var(--red);flex-shrink:0;}
+.m-info{flex:1;min-width:0;}
+.m-nm{font-size:14px;font-weight:700;}
+.m-sb{font-size:11px;color:var(--gray);margin-top:2px;}
+.m-acts{display:flex;gap:7px;flex-wrap:wrap;}
+/* TOGGLE */
+.tg{position:relative;width:44px;height:24px;flex-shrink:0;}
+.tg input{display:none;}
+.tg-t{width:44px;height:24px;background:var(--gl);border-radius:12px;cursor:pointer;transition:background .2s;}
+.tg input:checked+.tg-t{background:var(--red);}
+.tg-th{position:absolute;top:3px;left:3px;width:18px;height:18px;background:white;border-radius:50%;transition:left .2s;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.tg input:checked~.tg-th{left:23px;}
+/* PROGRESS */
+.pb{height:6px;background:var(--gl);border-radius:3px;overflow:hidden;margin-top:9px;}
+.pf{height:100%;background:var(--red);border-radius:3px;transition:width .5s;}
+/* DAYS */
+.days{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.day{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;}
+.day.on{background:var(--red);color:white;}
+.day.off{background:var(--gl);color:var(--gray);}
+/* ALERT */
+.alert{border-radius:8px;padding:11px 14px;font-size:12px;margin-bottom:12px;line-height:1.6;}
+.alert-blue{background:var(--bp);color:var(--blue);}
+.alert-green{background:var(--gp);color:var(--green);}
+.alert-red{background:var(--red-p);color:var(--red);}
+/* STATUS */
+.sr{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:8px;font-size:12px;margin-bottom:12px;}
+.sr.ok{background:var(--gp);color:var(--green);}
+.sr.bad{background:var(--red-p);color:var(--red);}
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:var(--navH);background:var(--white);border-top:1px solid var(--gl);display:grid;grid-template-columns:repeat(5,1fr);z-index:100;}
+.bn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;position:relative;}
+.bn.active{color:var(--red);}
+.bn-ic{font-size:22px;}
+.bn-lbl{font-size:9px;font-weight:700;color:var(--gray);}
+.bn.active .bn-lbl{color:var(--red);}
+.bn-badge{position:absolute;top:6px;right:8px;background:var(--red);color:white;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;}
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:200;}
+.mo.show{display:flex;}
+.mbox{background:var(--white);border-radius:18px 18px 0 0;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;}
+.mh{padding:16px 18px;border-bottom:1px solid var(--gl);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--white);}
+.mt{font-size:17px;font-weight:900;}
+.mc{background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray);}
+.mb{padding:18px;}
+.mf{padding:0 18px 18px;display:flex;gap:9px;}
+.mf .btn{flex:1;justify-content:center;padding:14px;}
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--black);color:white;padding:12px 18px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:8px;opacity:0;transition:all .3s;z-index:300;white-space:nowrap;border-left:3px solid var(--red);}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="lb-brand">HP AUTO LAB</div>
+    <div class="lb-title">ホットペッパー<br><span>自動化ラボ</span></div>
+    <div class="lb-sub">サロンボード自動投稿システム</div>
+    <div class="l-err" id="l-err"></div>
+    <div class="l-g"><label class="l-lbl">メールアドレス</label><input class="l-inp" id="l-email" type="email" placeholder="メールアドレス" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="l-g"><label class="l-lbl">パスワード</label><input class="l-inp" id="l-pass" type="password" placeholder="パスワード" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="l-btn" id="l-btn" onclick="doLogin()">ログイン</button>
+    <div class="l-hint">管理者：1234@1234.com / 1234</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="header">
+    <div>
+      <div class="h-brand">HP<span>自動化</span>ラボ</div>
+      <div class="h-store" id="h-store">読み込み中…</div>
+    </div>
+    <div class="h-right">
+      <div class="bot-ind" id="bot-ind">⚡処理中</div>
+      <button class="btn btn-red btn-sm" onclick="openRunModal()">▶ 実行</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-title">🏠 ダッシュボード</div>
+    <div class="stats">
+      <div class="stat"><div class="stat-l">未投稿スタイル</div><div class="stat-v" id="st-s">—</div><div class="stat-n no">投稿待ち</div></div>
+      <div class="stat"><div class="stat-l">未投稿ブログ</div><div class="stat-v" id="st-b">—</div><div class="stat-n no">投稿待ち</div></div>
+    </div>
+    <button class="exec-btn" onclick="openRunModal()">▶ 今すぐ一括投稿を実行する</button>
+    <div class="card">
+      <div class="card-h"><div class="card-t">📊 最近のログ</div><button class="btn btn-ghost btn-sm" onclick="loadLogs()">更新</button></div>
+      <div id="dash-logs"><div style="padding:16px;text-align:center;color:var(--gray);font-size:12px;">ログがありません</div></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">👥 スタイリスト</div></div>
+      <div id="dash-stylists"><div style="padding:16px;text-align:center;color:var(--gray);font-size:12px;">スタイリストがいません</div></div>
+    </div>
+  </div>
+
+  <!-- STYLE POST -->
+  <div class="page" id="page-style">
+    <div class="page-title">📸 スタイル投稿</div>
+    <div class="card"><div class="card-h"><div class="card-t">① スタイリストを選ぶ</div></div><div class="card-b"><div class="ssel" id="ss-style"></div></div></div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">② 写真をアップロード</div></div>
+      <div class="card-b">
+        <div class="ug">
+          <div><div class="ub" id="ub-f"><input type="file" accept="image/*" onchange="prevImg(this,'ub-f')"><span style="font-size:22px;">📷</span><span class="ub-lbl">FRONT</span><div class="ub-tag">FRONT ●</div></div></div>
+          <div><div class="ub" id="ub-s"><input type="file" accept="image/*" onchange="prevImg(this,'ub-s')"><span style="font-size:22px;">📷</span><span class="ub-lbl">SIDE</span><div class="ub-tag">SIDE</div></div></div>
+          <div><div class="ub" id="ub-b"><input type="file" accept="image/*" onchange="prevImg(this,'ub-b')"><span style="font-size:22px;">📷</span><span class="ub-lbl">BACK</span><div class="ub-tag">BACK</div></div></div>
+        </div>
+        <div class="fh" style="margin-top:7px;">⚠️ HEIC形式はJPGに変換してからアップロードしてください</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">③ スタイル情報</div></div>
+      <div class="card-b">
+        <div class="fg"><label class="fl">スタイル名 <span class="req">●</span></label><input class="fi" id="i-sn" maxlength="30" oninput="cc(this,'c-sn',30)" placeholder="例：ナチュラルウェーブパーマ"><div class="cc"><span id="c-sn">0</span>/30</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="fg"><label class="fl">カテゴリ <span class="req">●</span></label><select class="fsl" id="i-sc"><option value="ladies">レディース</option><option value="mens">メンズ</option></select></div>
+          <div class="fg"><label class="fl">長さ <span class="req">●</span></label><select class="fsl" id="i-sl"><option>ショート</option><option>ミディアム</option><option>ロング</option><option>セミロング</option><option>ボブ</option></select></div>
+        </div>
+        <div class="fg"><label class="fl">コメント <span class="req">●</span></label><textarea class="fta" id="i-sco" maxlength="120" oninput="cc(this,'c-sc',120)" placeholder="スタイリストコメント"></textarea><div class="cc"><span id="c-sc">0</span>/120</div></div>
+        <div class="fg"><label class="fl">メニュー内容 <span class="req">●</span></label><textarea class="fta" id="i-sm" maxlength="50" oninput="cc(this,'c-sm',50)" style="height:52px;" placeholder="例：ケアブリーチ+カラー+カット"></textarea><div class="cc"><span id="c-sm">0</span>/50</div></div>
+        <div class="fg"><label class="fl">ハッシュタグ</label><input class="fi" id="i-sh" placeholder="例：ウェーブパーマ 金沢美容室"></div>
+        <button class="exec-btn" id="btn-style" onclick="submitStyle()">📤 サロンボードに投稿する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOG POST -->
+  <div class="page" id="page-blog">
+    <div class="page-title">✍️ ブログ投稿</div>
+    <div class="card"><div class="card-h"><div class="card-t">① 投稿者を選ぶ</div></div><div class="card-b"><div class="ssel" id="ss-blog"></div></div></div>
+    <div class="card"><div class="card-h"><div class="card-t">② ブログ原稿を選ぶ</div><button class="btn btn-ghost btn-sm" onclick="nav('drafts')">＋ 追加</button></div><div class="card-b" style="padding:13px;" id="draft-sel"><div style="color:var(--gray);font-size:13px;">未投稿の原稿がありません</div></div></div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">③ クーポン（任意）</div></div>
+      <div class="card-b">
+        <select class="fsl" id="i-coupon"><option value="">クーポンなし</option></select>
+        <button class="exec-btn" style="margin-top:13px;" id="btn-blog" onclick="submitBlog()">📤 サロンボードに投稿する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAFTS -->
+  <div class="page" id="page-drafts">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="page-title" style="margin:0;">📝 ブログ原稿</div>
+      <button class="btn btn-red btn-sm" onclick="openModal('m-draft')">＋ 追加</button>
+    </div>
+    <div id="drafts-list"><div style="text-align:center;color:var(--gray);font-size:13px;padding:20px;">原稿がありません</div></div>
+  </div>
+
+  <!-- MENU -->
+  <div class="page" id="page-menu">
+    <div class="page-title">☰ メニュー</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button class="btn btn-ghost" style="justify-content:center;padding:18px 10px;font-size:13px;" onclick="nav('stores')">🏢 店舗管理</button>
+      <button class="btn btn-ghost" style="justify-content:center;padding:18px 10px;font-size:13px;" onclick="nav('stylists')">👥 スタイリスト</button>
+      <button class="btn btn-ghost" style="justify-content:center;padding:18px 10px;font-size:13px;" onclick="nav('schedule')">📅 スケジュール</button>
+      <button class="btn btn-ghost" style="justify-content:center;padding:18px 10px;font-size:13px;" onclick="nav('logs')">📊 投稿ログ</button>
+      <button class="btn btn-ghost" style="justify-content:center;padding:18px 10px;font-size:13px;" onclick="nav('settings')">⚙️ 設定・抽出</button>
+      <button class="btn btn-ghost" style="justify-content:center;padding:18px 10px;font-size:13px;color:var(--red);" onclick="doLogout()">🚪 ログアウト</button>
+    </div>
+    <div style="margin-top:16px;font-size:12px;color:var(--gray);text-align:center;" id="menu-user-info"></div>
+  </div>
+
+  <!-- STORES -->
+  <div class="page" id="page-stores">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="page-title" style="margin:0;">🏢 店舗管理</div>
+      <button class="btn btn-red btn-sm" onclick="openModal('m-store')">＋ 追加</button>
+    </div>
+    <div id="stores-list"></div>
+  </div>
+
+  <!-- STYLISTS -->
+  <div class="page" id="page-stylists">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="page-title" style="margin:0;">👥 スタイリスト</div>
+      <button class="btn btn-red btn-sm" onclick="openModal('m-stylist')">＋ 追加</button>
+    </div>
+    <div id="stylists-list"></div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="page" id="page-schedule">
+    <div class="page-title">📅 スケジュール</div>
+    <div class="card">
+      <div class="card-b">
+        <div class="fg"><label class="fl">投稿曜日</label><div class="days" id="sc-days"></div></div>
+        <div class="fg"><label class="fl">投稿時間</label><select class="fsl" id="sc-time"><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>18:00</option><option>20:00</option></select></div>
+        <div class="fg"><label class="fl">スタイリスト1人あたりの最大投稿数</label><select class="fsl" id="sc-max"><option value="3">3件</option><option value="5">5件</option><option value="10" selected>10件（推奨）</option><option value="15">15件</option></select></div>
+        <div class="fg"><label class="fl">投稿間隔（秒）</label><input type="number" class="fi" id="sc-int" value="5" min="3" max="30"><div class="fh">推奨：5秒以上</div></div>
+        <button class="exec-btn" style="background:var(--black);" onclick="saveSchedule()">💾 スケジュールを保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGS -->
+  <div class="page" id="page-logs">
+    <div class="page-title">📊 投稿ログ</div>
+    <div class="card"><div id="logs-list"><div style="padding:16px;text-align:center;color:var(--gray);font-size:12px;">ログがありません</div></div></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="page-title">⚙️ 設定・抽出</div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">サロンボード ログイン情報</div></div>
+      <div class="card-b">
+        <div class="sr bad" id="conn-st">⚠️ ログイン情報を設定してください</div>
+        <div class="fg"><label class="fl">メールアドレス <span class="req">●</span></label><input type="email" class="fi" id="s-email" placeholder="サロンボードのメール"></div>
+        <div class="fg"><label class="fl">パスワード <span class="req">●</span></label><input type="password" class="fi" id="s-pass" placeholder="サロンボードのパスワード"></div>
+        <div class="fg"><label class="fl">サロンID（任意）</label><input class="fi" id="s-sid" placeholder="例: H000382917"></div>
+        <div style="display:flex;gap:9px;margin-bottom:14px;">
+          <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="testConn()">🔗 接続テスト</button>
+          <button class="btn btn-red" style="flex:1;justify-content:center;" onclick="saveSettings()">保存する</button>
+        </div>
+        <div style="background:var(--bp);border-radius:8px;padding:13px;margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:4px;">📥 サロンボードから情報を読み取る</div>
+          <div style="font-size:12px;color:var(--blue);line-height:1.7;margin-bottom:10px;">スタイリスト・スタイル写真・ブログを自動取得します</div>
+          <button class="exec-btn" id="extract-btn" onclick="startExtract()" style="margin:0;font-size:14px;padding:13px;">📥 今すぐ情報を抽出する</button>
+        </div>
+        <div id="extract-prog" style="display:none;margin-bottom:12px;">
+          <div style="font-size:12px;color:var(--gray);margin-bottom:5px;" id="extract-txt">読み取り中…</div>
+          <div class="pb"><div class="pf" id="extract-pf" style="width:0%"></div></div>
+        </div>
+        <div id="extract-result" style="display:none;" class="alert alert-green"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="bn active" data-p="dashboard"><div class="bn-ic">🏠</div><div class="bn-lbl">ホーム</div></div>
+    <div class="bn" data-p="style"><div class="bn-ic">📸</div><div class="bn-lbl">スタイル</div><span class="bn-badge" id="nb-s" style="display:none;">0</span></div>
+    <div class="bn" data-p="blog"><div class="bn-ic">✍️</div><div class="bn-lbl">ブログ</div><span class="bn-badge" id="nb-b" style="display:none;">0</span></div>
+    <div class="bn" data-p="drafts"><div class="bn-ic">📝</div><div class="bn-lbl">原稿</div></div>
+    <div class="bn" data-p="menu"><div class="bn-ic">☰</div><div class="bn-lbl">メニュー</div></div>
+  </div>
+</div>
+
+<!-- RUN MODAL -->
+<div class="mo" id="m-run" onclick="cob(event,'m-run')">
+  <div class="mbox">
+    <div class="mh"><div class="mt">▶ 一括投稿を実行</div><button class="mc" onclick="cM('m-run')">✕</button></div>
+    <div class="mb">
+      <div class="alert alert-blue">🎯 スタイリスト1人あたり最大<strong id="run-max">10</strong>件投稿します</div>
+      <div id="run-items"></div>
+      <div id="run-prog" style="display:none;">
+        <div style="font-size:12px;color:var(--gray);margin-bottom:5px;" id="run-ptxt">処理中…</div>
+        <div class="pb"><div class="pf" id="run-pf" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="mf" id="run-foot">
+      <button class="btn btn-ghost" onclick="cM('m-run')">キャンセル</button>
+      <button class="btn btn-red" onclick="doRun()">▶ 実行する</button>
+    </div>
+  </div>
+</div>
+
+<!-- STORE MODAL -->
+<div class="mo" id="m-store" onclick="cob(event,'m-store')">
+  <div class="mbox">
+    <div class="mh"><div class="mt" id="m-store-t">店舗を追加</div><button class="mc" onclick="cM('m-store')">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">店舗名 <span class="req">●</span></label><input class="fi" id="ns-name" placeholder="例：Hive 金沢【ハイブ】"></div>
+      <div class="fg"><label class="fl">サロンボード メール</label><input type="email" class="fi" id="ns-email"></div>
+      <div class="fg"><label class="fl">サロンボード パスワード</label><input type="password" class="fi" id="ns-pass"></div>
+    </div>
+    <div class="mf"><button class="btn btn-ghost" onclick="cM('m-store')">キャンセル</button><button class="btn btn-red" id="m-store-btn" onclick="saveStore()">追加する</button></div>
+  </div>
+</div>
+
+<!-- STYLIST MODAL -->
+<div class="mo" id="m-stylist" onclick="cob(event,'m-stylist')">
+  <div class="mbox">
+    <div class="mh"><div class="mt" id="m-st-t">スタイリストを追加</div><button class="mc" onclick="cM('m-stylist')">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">表示名 <span class="req">●</span></label><input class="fi" id="nst-name" placeholder="例：田中 美咲"></div>
+      <div class="fg"><label class="fl">サロンボード表示名 <span class="req">●</span></label><input class="fi" id="nst-sb" placeholder="例：SAKI [金沢]"><div class="fh">サロンボードの投稿者名と完全一致させてください</div></div>
+    </div>
+    <div class="mf"><button class="btn btn-ghost" onclick="cM('m-stylist')">キャンセル</button><button class="btn btn-red" id="m-st-btn" onclick="saveStylist()">追加する</button></div>
+  </div>
+</div>
+
+<!-- DRAFT MODAL -->
+<div class="mo" id="m-draft" onclick="cob(event,'m-draft')">
+  <div class="mbox">
+    <div class="mh"><div class="mt" id="m-d-t">ブログ原稿を追加</div><button class="mc" onclick="cM('m-draft')">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">担当スタイリスト</label><select class="fsl" id="nd-st"></select></div>
+      <div class="fg"><label class="fl">カテゴリ <span class="req">●</span></label><select class="fsl" id="nd-cat"><option>おすすめスタイル</option><option>プライベート</option><option>サロンのNEWS</option></select></div>
+      <div class="fg"><label class="fl">タイトル <span class="req">●</span></label><input class="fi" id="nd-title" maxlength="25" oninput="cc(this,'c-dt',25)" placeholder="全角25文字以内"><div class="cc"><span id="c-dt">0</span>/25</div></div>
+      <div class="fg"><label class="fl">本文 <span class="req">●</span></label><textarea class="fta" id="nd-body" maxlength="1000" oninput="cc(this,'c-db',1000)" style="height:130px;" placeholder="全角1000文字以内"></textarea><div class="cc"><span id="c-db">0</span>/1000</div></div>
+    </div>
+    <div class="mf"><button class="btn btn-ghost" onclick="cM('m-draft')">キャンセル</button><button class="btn btn-red" id="m-d-btn" onclick="saveDraft()">保存する</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="t-ic">✅</span><span id="t-msg"></span></div>
+
+<script>
+// ===== STATE =====
+let config = {};
+let stylists = [];
+let drafts = [];
+let schedule = {days:['月','水','金','土'],time:'10:00',max_per_stylist:10,interval_sec:5};
+let selSS = null, selBS = null, selD = null;
+let eId = {store:null,stylist:null,draft:null};
+
+// ===== AUTH =====
+// シンプルなローカル認証（サーバーなしでも動くように）
+const ADMIN = {email:'1234@1234.com', password:'1234', name:'管理者'};
+let loggedIn = localStorage.getItem('hp_logged') === 'true';
+
+function doLogin() {
+  const email = document.getElementById('l-email').value;
+  const pass  = document.getElementById('l-pass').value;
+  const err   = document.getElementById('l-err');
+  const btn   = document.getElementById('l-btn');
+  if(email === ADMIN.email && pass === ADMIN.password) {
+    localStorage.setItem('hp_logged','true');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    initApp();
+  } else {
+    err.textContent = 'メールアドレスまたはパスワードが違います';
+    err.classList.add('show');
+  }
+}
+
+function doLogout() {
+  localStorage.removeItem('hp_logged');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+// ===== INIT =====
+function initApp() {
+  document.getElementById('menu-user-info').textContent = ADMIN.name + ' / 管理者';
+  loadConfig();
+  loadFromStorage();
+  renderDashboard();
+  renderScheduleDays();
+  bindNav();
+}
+
+// ===== LOCAL STORAGE =====
+function loadFromStorage() {
+  const s = localStorage.getItem('hp_stylists');
+  if(s) stylists = JSON.parse(s);
+  const d = localStorage.getItem('hp_drafts');
+  if(d) drafts = JSON.parse(d);
+  const sc = localStorage.getItem('hp_schedule');
+  if(sc) schedule = JSON.parse(sc);
+  renderStylistSels();
+  renderStylistsList();
+  renderDraftSel();
+  renderDraftsList();
+  updateBadges();
+}
+
+function saveStylists() { localStorage.setItem('hp_stylists', JSON.stringify(stylists)); }
+function saveDrafts()   { localStorage.setItem('hp_drafts', JSON.stringify(drafts)); }
+function saveScheduleLocal() { localStorage.setItem('hp_schedule', JSON.stringify(schedule)); }
+
+// ===== API (サーバーと通信) =====
+async function api(method, path, body) {
+  try {
+    const opts = {method, headers:{'Content-Type':'application/json'}};
+    if(body) opts.body = JSON.stringify(body);
+    const r = await fetch('/api'+path, opts);
+    return await r.json();
+  } catch(e) {
+    return {ok:false, error:e.message};
+  }
+}
+
+async function loadConfig() {
+  const r = await api('GET','/config');
+  if(r.ok && r.config) {
+    config = r.config;
+    document.getElementById('h-store').textContent = config.store_name || 'HP自動化ラボ';
+    document.getElementById('s-email').value = config.email || '';
+    document.getElementById('s-sid').value = config.salon_id || '';
+    if(config.email) {
+      document.getElementById('conn-st').className = 'sr ok';
+      document.getElementById('conn-st').textContent = '✅ ログイン情報が設定されています';
+    }
+    if(config.stylists) {
+      stylists = config.stylists;
+      saveStylists();
+      renderStylistSels();
+      renderStylistsList();
+    }
+  }
+}
+
+// ===== SETTINGS =====
+async function saveSettings() {
+  const data = {
+    email: document.getElementById('s-email').value,
+    password: document.getElementById('s-pass').value,
+    salon_id: document.getElementById('s-sid').value,
+  };
+  await api('POST','/config', data);
+  config = {...config, ...data};
+  t('✅','設定を保存しました');
+  loadConfig();
+}
+
+async function testConn() {
+  t('🔗','接続テスト中…');
+  const r = await api('POST','/test');
+  const st = document.getElementById('conn-st');
+  if(r.ok) { st.className='sr ok'; st.textContent='✅ 接続成功！'; t('✅','接続成功！'); }
+  else { st.className='sr bad'; st.textContent='❌ '+(r.message||'接続失敗'); t('❌',r.message||'接続失敗'); }
+}
+
+// ===== EXTRACT =====
+async function startExtract() {
+  const btn = document.getElementById('extract-btn');
+  btn.disabled = true; btn.textContent = '読み取り中…';
+  document.getElementById('extract-prog').style.display = 'block';
+  document.getElementById('extract-result').style.display = 'none';
+  const r = await api('POST','/extract');
+  if(!r.ok) { t('❌', r.message||'エラー'); btn.disabled=false; btn.textContent='📥 今すぐ情報を抽出する'; return; }
+  pollExtract(() => {
+    btn.disabled = false; btn.textContent = '📥 今すぐ情報を抽出する';
+    document.getElementById('extract-prog').style.display = 'none';
+  });
+}
+
+let extractPoll = null;
+function pollExtract(cb) {
+  if(extractPoll) clearInterval(extractPoll);
+  extractPoll = setInterval(async() => {
+    const r = await api('GET','/status');
+    document.getElementById('extract-txt').textContent = r.message || '処理中…';
+    document.getElementById('extract-pf').style.width = (r.progress||0) + '%';
+    if(!r.running) {
+      clearInterval(extractPoll);
+      if(r.result) {
+        const res = document.getElementById('extract-result');
+        res.style.display = 'block';
+        res.textContent = r.message;
+        if(r.result.stylists) {
+          stylists = r.result.stylists.map((s,i) => ({id:'s'+i, name:s.name, sb_name:s.sb_name, auto:true}));
+          saveStylists();
+          renderStylistSels();
+          renderStylistsList();
+          renderDashboard();
+        }
+      }
+      if(cb) cb();
+      t('✅', r.message || '完了！');
+    }
+  }, 1000);
+}
+
+// ===== STYLISTS =====
+function renderStylistSels() {
+  ['ss-style','ss-blog'].forEach(id => {
+    const el = document.getElementById(id); if(!el) return;
+    el.innerHTML = stylists.map((s,i) => `
+      <div class="sopt ${i===0?'selected':''}" onclick="pickSt(this,'${id}','${s.id}')">
+        <div class="sav">${s.name?.[0]||'?'}</div>
+        <div class="snm">${s.name}</div>
+        <div class="ssb">${s.sb_name}</div>
+      </div>`).join('') || '<div style="color:var(--gray);font-size:12px;">スタイリストがいません。設定から抽出してください。</div>';
+    if(stylists[0]) { if(id==='ss-style') selSS=stylists[0]; else selBS=stylists[0]; }
+  });
+}
+
+function pickSt(el, cont, id) {
+  document.querySelectorAll(`#${cont} .sopt`).forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  const s = stylists.find(x=>x.id===id);
+  if(cont==='ss-style') selSS=s; else selBS=s;
+}
+
+function renderStylistsList() {
+  const el = document.getElementById('stylists-list'); if(!el) return;
+  el.innerHTML = stylists.map(s => `
+    <div class="m-card">
+      <div class="m-top">
+        <div class="m-av">${s.name?.[0]||'?'}</div>
+        <div class="m-info"><div class="m-nm">${s.name}</div><div class="m-sb">${s.sb_name}</div></div>
+        <label class="tg"><input type="checkbox" ${s.auto?'checked':''} onchange="toggleAuto('${s.id}',this)"><div class="tg-t"></div><div class="tg-th"></div></label>
+      </div>
+      <div class="m-acts">
+        <button class="btn btn-ghost btn-sm" onclick="editStylist('${s.id}')">✏️ 編集</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--red);" onclick="delStylist('${s.id}')">削除</button>
+      </div>
+    </div>`).join('') || '<div style="text-align:center;color:var(--gray);font-size:13px;padding:20px;">スタイリストがいません</div>';
+}
+
+function toggleAuto(id, cb) {
+  const s = stylists.find(x=>x.id===id); if(s) s.auto=cb.checked;
+  saveStylists();
+  t(cb.checked?'✅':'⏸','自動投稿を'+(cb.checked?'ON':'OFF')+'にしました');
+}
+
+function editStylist(id) {
+  const s = stylists.find(x=>x.id===id); eId.stylist=id;
+  document.getElementById('m-st-t').textContent='スタイリストを編集';
+  document.getElementById('m-st-btn').textContent='更新する';
+  document.getElementById('nst-name').value=s.name||'';
+  document.getElementById('nst-sb').value=s.sb_name||'';
+  openModal('m-stylist');
+}
+
+function saveStylist() {
+  const name = document.getElementById('nst-name').value;
+  const sb   = document.getElementById('nst-sb').value;
+  if(!name||!sb){t('⚠️','名前を入力してください');return;}
+  if(eId.stylist) {
+    const s = stylists.find(x=>x.id===eId.stylist);
+    if(s){s.name=name;s.sb_name=sb;}
+  } else {
+    stylists.push({id:'s'+Date.now(),name,sb_name:sb,auto:true});
+  }
+  saveStylists(); renderStylistSels(); renderStylistsList();
+  cM('m-stylist'); t('✅',eId.stylist?'更新しました':'追加しました');
+  eId.stylist=null;
+  document.getElementById('m-st-t').textContent='スタイリストを追加';
+  document.getElementById('m-st-btn').textContent='追加する';
+}
+
+function delStylist(id) {
+  if(!confirm('削除しますか？'))return;
+  stylists = stylists.filter(x=>x.id!==id);
+  saveStylists(); renderStylistSels(); renderStylistsList();
+  t('🗑️','削除しました');
+}
+
+// ===== STORES =====
+function renderStoresList() {
+  document.getElementById('stores-list').innerHTML = `
+    <div class="m-card">
+      <div class="m-top">
+        <div class="m-av" style="font-size:18px;">🏢</div>
+        <div class="m-info"><div class="m-nm">${config.store_name||'店舗名未設定'}</div><div class="m-sb">${config.email||'メール未設定'}</div></div>
+      </div>
+      <div class="m-acts"><button class="btn btn-ghost btn-sm" onclick="nav('settings')">⚙️ 設定で編集</button></div>
+    </div>`;
+}
+
+function saveStore() {
+  const name = document.getElementById('ns-name').value; if(!name){t('⚠️','店舗名を入力してください');return;}
+  config.store_name = name;
+  config.email = document.getElementById('ns-email').value;
+  config.password = document.getElementById('ns-pass').value;
+  api('POST','/config', config);
+  document.getElementById('h-store').textContent = name;
+  cM('m-store'); t('✅','店舗を保存しました');
+}
+
+// ===== DRAFTS =====
+function renderDraftSel() {
+  const el = document.getElementById('draft-sel'); if(!el) return;
+  const u = drafts.filter(d=>d.status==='未投稿');
+  if(!u.length){el.innerHTML='<div style="color:var(--gray);font-size:13px;">未投稿の原稿がありません。「＋ 追加」から登録してください。</div>';return;}
+  el.innerHTML = u.map(d=>`
+    <div class="blog-card ${selD?.id===d.id?'selected':''}" onclick="pickD('${d.id}')">
+      <div class="bc-t">${d.title}</div>
+      <div class="bc-p">${d.body?.slice(0,50)}…</div>
+      <div class="bc-m"><span class="badge b-gray">${d.category}</span><span style="font-size:10px;color:var(--gray);">${d.stylist||'共通'}</span></div>
+    </div>`).join('');
+}
+
+function pickD(id) { selD=drafts.find(d=>d.id===id); renderDraftSel(); }
+
+function renderDraftsList() {
+  document.getElementById('drafts-list').innerHTML = drafts.map(d=>`
+    <div class="m-card">
+      <div class="m-top">
+        <div class="m-av" style="font-size:16px;">📝</div>
+        <div class="m-info"><div class="m-nm">${d.title}</div><div class="m-sb">${d.category} · ${d.stylist||'共通'} · ${d.body?.length||0}文字</div></div>
+        <span class="badge ${d.status==='未投稿'?'b-red':'b-green'}">${d.status}</span>
+      </div>
+      <div class="m-acts">
+        <button class="btn btn-ghost btn-sm" onclick="editDraft('${d.id}')">✏️ 編集</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--red);" onclick="delDraft('${d.id}')">削除</button>
+      </div>
+    </div>`).join('') || '<div style="text-align:center;color:var(--gray);font-size:13px;padding:20px;">原稿がありません</div>';
+}
+
+function editDraft(id) {
+  const d=drafts.find(x=>x.id===id); eId.draft=id;
+  document.getElementById('m-d-t').textContent='ブログ原稿を編集';
+  document.getElementById('m-d-btn').textContent='更新する';
+  document.getElementById('nd-st').innerHTML=`<option value="all">全スタイリスト共通</option>`+stylists.map(s=>`<option value="${s.sb_name}" ${s.sb_name===d.stylist?'selected':''}>${s.name}</option>`).join('');
+  document.getElementById('nd-title').value=d.title||''; document.getElementById('c-dt').textContent=(d.title||'').length;
+  document.getElementById('nd-body').value=d.body||''; document.getElementById('c-db').textContent=(d.body||'').length;
+  openModal('m-draft');
+}
+
+function saveDraft() {
+  const title=document.getElementById('nd-title').value;
+  const body=document.getElementById('nd-body').value;
+  if(!title||!body){t('⚠️','タイトルと本文を入力してください');return;}
+  const data={id:eId.draft||'d'+Date.now(),title,body,category:document.getElementById('nd-cat').value,stylist:document.getElementById('nd-st').value,status:'未投稿'};
+  if(eId.draft){const i=drafts.findIndex(x=>x.id===eId.draft);if(i>=0)drafts[i]=data;}
+  else drafts.push(data);
+  saveDrafts(); renderDraftSel(); renderDraftsList(); updateBadges();
+  cM('m-draft'); t('✅',eId.draft?'更新しました':'保存しました');
+  eId.draft=null; document.getElementById('m-d-t').textContent='ブログ原稿を追加'; document.getElementById('m-d-btn').textContent='保存する';
+  document.getElementById('nd-title').value=''; document.getElementById('nd-body').value='';
+}
+
+function delDraft(id) {
+  if(!confirm('削除しますか？'))return;
+  drafts=drafts.filter(x=>x.id!==id);
+  saveDrafts(); renderDraftSel(); renderDraftsList(); updateBadges();
+  t('🗑️','削除しました');
+}
+
+// ===== SCHEDULE =====
+function renderScheduleDays() {
+  const days=['月','火','水','木','金','土','日'];
+  const el=document.getElementById('sc-days'); if(!el)return;
+  el.innerHTML=days.map(d=>`<div class="day ${schedule.days?.includes(d)?'on':'off'}" onclick="this.classList.toggle('on');this.classList.toggle('off')">${d}</div>`).join('');
+  const st=document.getElementById('sc-time'); if(st)st.value=schedule.time||'10:00';
+  const sm=document.getElementById('sc-max'); if(sm)sm.value=schedule.max_per_stylist||10;
+  const si=document.getElementById('sc-int'); if(si)si.value=schedule.interval_sec||5;
+}
+
+function saveSchedule() {
+  schedule={
+    days:[...document.querySelectorAll('#sc-days .on')].map(b=>b.textContent),
+    time:document.getElementById('sc-time').value,
+    max_per_stylist:parseInt(document.getElementById('sc-max').value)||10,
+    interval_sec:parseInt(document.getElementById('sc-int').value)||5
+  };
+  saveScheduleLocal(); api('POST','/config',{schedule});
+  t('✅','スケジュールを保存しました');
+}
+
+// ===== STYLE POST =====
+function prevImg(input,id){
+  const file=input.files[0]; if(!file)return;
+  const box=document.getElementById(id);
+  const reader=new FileReader();
+  reader.onload=e=>{const tag=box.querySelector('.ub-tag').outerHTML;box.innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;">${tag}`;box.classList.add('filled');};
+  reader.readAsDataURL(file); t('📸','画像を選択しました');
+}
+
+async function submitStyle() {
+  const name=document.getElementById('i-sn').value;
+  if(!name){t('⚠️','スタイル名を入力してください');return;}
+  if(!selSS){t('⚠️','スタイリストを選んでください');return;}
+  const btn=document.getElementById('btn-style');
+  btn.disabled=true; btn.textContent='投稿中…';
+  t('📤','サロンボードに投稿しています…');
+  const r = await api('POST','/post-style',{
+    style_name:name, stylist:selSS.sb_name,
+    comment:document.getElementById('i-sco').value,
+    category:document.getElementById('i-sc').value,
+    length:document.getElementById('i-sl').value,
+    menu:document.getElementById('i-sm').value,
+    hashtags:document.getElementById('i-sh').value
+  });
+  pollStatus(()=>{btn.disabled=false;btn.textContent='📤 サロンボードに投稿する';loadLogs();});
+}
+
+// ===== BLOG POST =====
+async function submitBlog() {
+  if(!selBS){t('⚠️','スタイリストを選んでください');return;}
+  if(!selD){t('⚠️','ブログ原稿を選んでください');return;}
+  const btn=document.getElementById('btn-blog');
+  btn.disabled=true; btn.textContent='投稿中…';
+  t('📤','ブログを投稿しています…');
+  await api('POST','/post-blog',{
+    title:selD.title, body:selD.body,
+    category:selD.category, stylist:selBS.sb_name,
+    coupon:document.getElementById('i-coupon').value
+  });
+  pollStatus(()=>{
+    btn.disabled=false; btn.textContent='📤 サロンボードに投稿する';
+    if(selD){selD.status='投稿済み';saveDrafts();renderDraftSel();renderDraftsList();updateBadges();}
+    loadLogs();
+  });
+}
+
+// ===== RUN MODAL =====
+function openRunModal() {
+  document.getElementById('run-max').textContent = schedule.max_per_stylist||10;
+  const items=[
+    ...stylists.filter(s=>s.auto).map(s=>({type:'style',label:'スタイル写真（'+s.name+'）',stylist:s.sb_name})),
+    ...drafts.filter(d=>d.status==='未投稿').slice(0,schedule.max_per_stylist||10).map(d=>({type:'blog',label:d.title,stylist:d.stylist||'共通'}))
+  ];
+  document.getElementById('run-items').innerHTML = items.length ? items.map(it=>`
+    <div class="qi">
+      <div class="qi-th">${it.type==='blog'?'✍️':'📸'}</div>
+      <div class="qi-info"><div class="qi-nm">${it.label}</div><div class="qi-mt"><span class="badge ${it.type==='blog'?'b-gold':'b-blue'}">${it.type==='blog'?'ブログ':'スタイル'}</span>${it.stylist}</div></div>
+    </div>`).join('')
+    : '<div style="color:var(--gray);font-size:13px;padding:10px 0;">投稿待ちのコンテンツがありません</div>';
+  openModal('m-run');
+}
+
+async function doRun() {
+  document.getElementById('run-foot').style.display='none';
+  document.getElementById('run-prog').style.display='block';
+  const items=[
+    ...stylists.filter(s=>s.auto).map(s=>({type:'style',style_name:'スタイル写真',stylist:s.sb_name})),
+    ...drafts.filter(d=>d.status==='未投稿').slice(0,schedule.max_per_stylist||10).map(d=>({type:'blog',title:d.title,body:d.body,category:d.category,stylist:d.stylist}))
+  ];
+  await api('POST','/run-all',{items,schedule});
+  pollStatus(()=>{
+    cM('m-run');
+    document.getElementById('run-foot').style.display='flex';
+    document.getElementById('run-prog').style.display='none';
+    document.getElementById('run-pf').style.width='0%';
+    loadLogs(); renderDraftSel(); renderDraftsList(); updateBadges();
+    t('🎉','一括投稿が完了しました！');
+  });
+}
+
+// ===== STATUS POLLING =====
+let pollT=null;
+function pollStatus(cb) {
+  document.getElementById('bot-ind').style.display='flex';
+  if(pollT) clearInterval(pollT);
+  pollT = setInterval(async()=>{
+    const r = await api('GET','/status');
+    const pt=document.getElementById('run-ptxt'); if(pt)pt.textContent=r.message||'';
+    const pf=document.getElementById('run-pf'); if(pf)pf.style.width=(r.progress||0)+'%';
+    if(!r.running){
+      clearInterval(pollT);
+      document.getElementById('bot-ind').style.display='none';
+      if(cb)cb();
+    }
+  },1000);
+}
+
+// ===== LOGS =====
+async function loadLogs() {
+  const r = await api('GET','/status');
+  // ログはlocalStorageで管理
+  const logs = JSON.parse(localStorage.getItem('hp_logs')||'[]');
+  const el=document.getElementById('logs-list');
+  if(el)el.innerHTML=logs.slice(-20).reverse().map(l=>`
+    <div class="li">
+      <div class="ld ${l.status==='成功'?'ok':'err'}"></div>
+      <div class="lt"><span class="badge ${l.type==='ブログ'?'b-gold':'b-blue'}" style="margin-right:5px;">${l.type}</span>${l.title}（${l.stylist}）</div>
+      <div><div class="ltime">${l.time?.slice(11,16)||''}</div><span class="badge ${l.status==='成功'?'b-green':'b-red'}">${l.status}</span></div>
+    </div>`).join('')||'<div style="padding:16px;text-align:center;color:var(--gray);font-size:12px;">ログがありません</div>';
+  // ダッシュボードのログも更新
+  const dl=document.getElementById('dash-logs');
+  if(dl)dl.innerHTML=logs.slice(-4).reverse().map(l=>`
+    <div class="li">
+      <div class="ld ${l.status==='成功'?'ok':'err'}"></div>
+      <div class="lt">【${l.type}】${l.title}（${l.stylist}）</div>
+      <div class="ltime">${l.time?.slice(11,16)||''}</div>
+    </div>`).join('')||'<div style="padding:14px 16px;color:var(--gray);font-size:12px;">ログがありません</div>';
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const unp=drafts.filter(d=>d.status==='未投稿').length;
+  document.getElementById('st-s').textContent='7';
+  document.getElementById('st-b').textContent=unp;
+  const ds=document.getElementById('dash-stylists');
+  if(ds)ds.innerHTML=stylists.map(s=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:10px 16px;border-bottom:1px solid var(--gl);">
+      <div class="m-av" style="width:30px;height:30px;font-size:12px;">${s.name?.[0]||'?'}</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:700;">${s.name}</div><div style="font-size:10px;color:var(--gray);">${s.sb_name}</div></div>
+      <div style="width:7px;height:7px;border-radius:50%;background:${s.auto?'var(--red)':'var(--gl)'};"></div>
+    </div>`).join('')||'<div style="padding:14px 16px;color:var(--gray);font-size:12px;">設定からサロンボードの情報を抽出してください</div>';
+  loadLogs();
+}
+
+function updateBadges() {
+  const unp=drafts.filter(d=>d.status==='未投稿').length;
+  const nb=document.getElementById('nb-b');
+  if(nb){nb.textContent=unp;nb.style.display=unp>0?'flex':'none';}
+}
+
+// ===== NAV =====
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bn').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id)?.classList.add('active');
+  document.querySelector(`.bn[data-p="${id}"]`)?.classList.add('active');
+  if(id==='stores') renderStoresList();
+  if(id==='stylists') renderStylistsList();
+  if(id==='drafts') renderDraftsList();
+  if(id==='logs') loadLogs();
+  if(id==='blog'){renderDraftSel();}
+  if(id==='schedule') renderScheduleDays();
+  window.scrollTo(0,0);
+}
+
+function bindNav() {
+  document.querySelectorAll('.bn').forEach(el=>{
+    el.addEventListener('click',()=>nav(el.dataset.p));
+  });
+}
+
+// ===== MODAL =====
+function openModal(id) {
+  if(id==='m-draft'){
+    eId.draft=null;
+    document.getElementById('m-d-t').textContent='ブログ原稿を追加';
+    document.getElementById('m-d-btn').textContent='保存する';
+    document.getElementById('nd-st').innerHTML=`<option value="all">全スタイリスト共通</option>`+stylists.map(s=>`<option value="${s.sb_name}">${s.name}</option>`).join('');
+    document.getElementById('nd-title').value='';
+    document.getElementById('nd-body').value='';
+  }
+  if(id==='m-stylist'){
+    eId.stylist=null;
+    document.getElementById('m-st-t').textContent='スタイリストを追加';
+    document.getElementById('m-st-btn').textContent='追加する';
+    document.getElementById('nst-name').value='';
+    document.getElementById('nst-sb').value='';
+  }
+  if(id==='m-store'){
+    document.getElementById('ns-name').value=config.store_name||'';
+    document.getElementById('ns-email').value='';
+    document.getElementById('ns-pass').value='';
+  }
+  document.getElementById(id)?.classList.add('show');
+}
+function cM(id){document.getElementById(id)?.classList.remove('show');}
+function cob(e,id){if(e.target===e.currentTarget)cM(id);}
+
+// ===== TOAST =====
+let tt;
+function t(ic,msg){
+  document.getElementById('t-ic').textContent=ic;
+  document.getElementById('t-msg').textContent=msg;
+  const el=document.getElementById('toast');
+  el.classList.add('show');
+  clearTimeout(tt);
+  tt=setTimeout(()=>el.classList.remove('show'),3000);
+}
+function cc(el,sid,max){document.getElementById(sid).textContent=el.value.length;}
+
+// ===== BOOT =====
+if(loggedIn){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  initApp();
+}
+</script>
+</body>
+</html>
