@@ -37,8 +37,8 @@ class SalonBot:
     def login(self) -> bool:
         log.info(f'ログイン中: {self.config.get("email", "")}')
         try:
-            self.page.goto(LOGIN_URL, timeout=30000)
-            self.page.wait_for_load_state('networkidle', timeout=15000)
+            self.page.goto(LOGIN_URL, timeout=70000)
+            self.page.wait_for_load_state('networkidle', timeout=60000)
 
             self.page.fill('input[name="inputId"]', self.config.get('email', ''))
             time.sleep(0.3)
